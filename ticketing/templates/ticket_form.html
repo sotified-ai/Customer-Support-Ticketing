@@ -1,0 +1,126 @@
+{% extends 'dashboard.html' %}
+
+{% block title %}Draft New Ticket | Express Support{% endblock %}
+
+{% block inner_content %}
+<div class="max-w-4xl mx-auto py-8">
+    <!-- Header -->
+    <div class="flex items-center gap-6 mb-12">
+        <a href="{% url 'customer_dashboard_page' %}"
+            class="w-14 h-14 rounded-[1.5rem] bg-white border border-slate-200 flex items-center justify-center text-slate-400 hover:text-indigo-600 hover:border-indigo-100 hover:shadow-premium transition-all transform active:scale-95 group shadow-sm">
+            <i class="bi bi-arrow-left text-2xl group-hover:-translate-x-1 transition-transform"></i>
+        </a>
+        <div>
+            <h1 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight">Draft Case</h1>
+            <p class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Initialize Production Support
+                Request</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-[3.5rem] p-10 md:p-16 shadow-premium border border-slate-100 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-80 h-80 bg-indigo-50 rounded-full -mr-32 -mt-32 blur-3xl opacity-60"></div>
+
+        <form method="post" class="relative z-10 space-y-12">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div
+                class="p-8 bg-rose-50 border border-rose-100 rounded-[2rem] text-rose-800 animate-bounce-in shadow-xl shadow-rose-100/20">
+                <p class="text-[10px] font-black uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                    <i class="bi bi-shield-exclamation text-xl"></i> Integrity Failure: Validation Errors
+                </p>
+                <ul class="space-y-1 ml-4 text-xs font-bold">
+                    {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                    <li class="flex items-start gap-2">
+                        <span class="w-1 h-1 bg-rose-400 rounded-full mt-1.5"></span>
+                        <span>{{ field|title }}: {{ error }}</span>
+                    </li>
+                    {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="space-y-10">
+                <!-- Title Field -->
+                <div class="space-y-4">
+                    <label class="block text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-6">Issue
+                        Headline</label>
+                    <input type="text" name="title" value="{{ form.title.value|default:'' }}" required
+                        placeholder="Define the primary core issue impact..."
+                        class="w-full px-10 py-6 bg-slate-50 border-2 border-slate-100 rounded-[2rem] text-slate-900 font-bold placeholder-slate-300 focus:outline-none focus:border-indigo-600 focus:bg-white transition-all text-xl shadow-sm">
+                </div>
+
+                <!-- Description Field -->
+                <div class="space-y-4">
+                    <label class="block text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-6">Deep
+                        Context & Diagnostics</label>
+                    <textarea name="description" required
+                        placeholder="Provide a detailed breakdown of the system behavior and environment state..."
+                        class="w-full px-10 py-10 bg-slate-50 border-2 border-slate-100 rounded-[2.5rem] text-slate-700 font-medium placeholder-slate-300 focus:outline-none focus:border-indigo-600 focus:bg-white transition-all min-h-[250px] resize-none text-lg leading-relaxed shadow-sm">{{ form.description.value|default:'' }}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <!-- Category Selection -->
+                    <div class="space-y-4">
+                        <label
+                            class="block text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-6">Operation
+                            Type</label>
+                        <div class="relative group">
+                            <select name="ticket_category"
+                                class="w-full bg-slate-50 border-2 border-slate-100 rounded-[2rem] px-10 py-6 text-slate-950 font-black uppercase tracking-widest text-xs appearance-none cursor-pointer focus:outline-none focus:border-indigo-600 focus:bg-white transition-all shadow-sm">
+                                {% if form.fields.ticket_category.choices %}
+                                {% for value, label in form.fields.ticket_category.choices %}
+                                <option value="{{ value }}" {% if form.ticket_category.value == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                                {% else %}
+                                <option value="Problem">Technical Problem</option>
+                                <option value="Access">Access Request</option>
+                                <option value="Request">Service Request</option>
+                                {% endif %}
+                            </select>
+                            <div
+                                class="absolute inset-y-0 right-10 flex items-center pointer-events-none text-slate-400 group-hover:text-indigo-600 transition-colors">
+                                <i class="bi bi-chevron-down text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Priority Selection -->
+                    <div class="space-y-4">
+                        <label
+                            class="block text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-6">Execution
+                            Tier</label>
+                        <div class="relative group">
+                            <select name="priority_id"
+                                class="w-full bg-slate-50 border-2 border-slate-100 rounded-[2rem] px-10 py-6 text-slate-950 font-black uppercase tracking-widest text-xs appearance-none cursor-pointer focus:outline-none focus:border-indigo-600 focus:bg-white transition-all shadow-sm">
+                                <option value="" disabled {% if not form.priority_id.value %}selected{% endif %}>Select
+                                    production tier</option>
+                                {% for p in priorities %}
+                                <option value="{{ p.id }}" {% if form.priority_id.value|slugify == p.id|slugify %}selected{% endif %}>{{ p.priority }} TIER</option>
+                                {% endfor %}
+                            </select>
+                            <div
+                                class="absolute inset-y-0 right-10 flex items-center pointer-events-none text-slate-400 group-hover:text-indigo-600 transition-colors">
+                                <i class="bi bi-chevron-down text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-12 flex flex-col sm:flex-row items-center gap-8">
+                <button type="submit"
+                    class="w-full sm:w-auto px-16 py-7 bg-slate-950 text-white text-[10px] font-black uppercase tracking-[0.3em] rounded-[2rem] hover:bg-indigo-600 transition-all transform active:scale-95 shadow-2xl shadow-indigo-100">
+                    Deploy Request <i class="bi bi-lightning-fill ml-4 text-indigo-400"></i>
+                </button>
+                <a href="{% url 'customer_dashboard_page' %}"
+                    class="w-full sm:w-auto px-10 py-7 text-slate-400 hover:text-rose-600 font-black text-[10px] uppercase tracking-[0.3em] text-center transition-colors">
+                    Discard Case
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

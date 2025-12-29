@@ -1,0 +1,86 @@
+<section class="tickets-section">
+    <div class="section-header">
+        <h2 class="section-title">Recent Tickets</h2>
+        <div class="header-actions">
+            {% if user.role %}
+            {% if user.role == 'Customer' %}
+            <a href="{% url 'create-ticket' %}" class="btn btn-outline btn-sm">View All</a>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="table-container">
+        <table class="premium-table">
+            <thead>
+                <tr>
+                    <th>Ticket Details</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Requested</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if tickets %}
+                {% for ticket in tickets|slice:":5" %}
+                <tr class="premium-row">
+                    <td>
+                        <div class="ticket-info-bundle">
+                            <span class="ticket-subject">{{ ticket.title|default:"" }}</span>
+                            <div class="ticket-subtext">
+                                <span class="category-tag">
+                                    <i class="bi bi-tag"></i> {{ ticket.ticket_category|default:"" }}
+                                </span>
+                                <span class="id-tag">#{{ ticket.id|default:"" }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if ticket.status %}
+                        {% with status=ticket.status.status %}
+                        <span
+                            class="status-badge {% if status == 'TODO' %}st-todo{% elif status == 'In-Progress' %}st-progress{% elif status == 'Completed' %}st-completed{% elif status == 'Escalated' %}st-escalated{% elif status == 'Waiting-For-Customer' %}st-waiting{% else %}st-default{% endif %}">
+                            {{ status|default:"" }}
+                        </span>
+                        {% endwith %}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="priority-pill">
+                            {% if ticket.priority_id %}
+                            {% with priority=ticket.priority_id.priority %}
+                            <span
+                                class="priority-indicator {% if priority == 'High' or priority == 'Urgent' %}p-high{% elif priority == 'Medium' %}p-medium{% else %}p-low{% endif %}"></span>
+                            {{ priority|default:"Normal" }}
+                            {% endwith %}
+                            {% else %}
+                            <span class="priority-indicator p-low"></span> Normal
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="date-text">{{ ticket.created_at|date:"M d, Y"|default:"" }}</span>
+                    </td>
+                    <td>
+                        {% if ticket.id %}
+                        <a href="{% url 'ticket_detail' ticket.id %}" class="btn-icon-link" title="View Details">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-state-cell">
+                        <div class="empty-state-content">
+                            <i class="bi bi-inbox"></i>
+                            <p>No tickets display at the moment.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>

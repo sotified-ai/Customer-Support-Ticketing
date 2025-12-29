@@ -1,0 +1,17 @@
+
+
+# Python
+__pycache__/
+*.pyc
+
+# Django
+db.sqlite3
+celerybeat-schedule
+
+# Virtual environments
+venv/
+.env/
+
+# OS
+.DS_Store
+Thumbs.db

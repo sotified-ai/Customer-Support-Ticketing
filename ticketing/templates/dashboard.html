@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.account_id.portal|default:"Express" }} Dashboard{% endblock %}
+
+{% block navbar %}
+{% if user.role == "Customer" %}
+{% include "customer_navbar.html" %}
+{% else %}
+{% include "agent_navbar.html" %}
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col lg:flex-row min-h-screen">
+    {% include "partials/sidebar.html" %}
+    <div class="flex-1 w-full min-w-0">
+        <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="fade-in">
+                {% block inner_content %}
+                {% if user.role == "Customer" %}
+                {% include "customer_dashboard.html" %}
+                {% else %}
+                {% include "agent_dashboard.html" %}
+                {% endif %}
+                {% endblock %}
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

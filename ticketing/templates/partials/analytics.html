@@ -1,0 +1,114 @@
+<div class="charts-group">
+    <!-- Trend Analysis -->
+    <div class="glass-card">
+        <h3 class="chart-title">Ticket Activity</h3>
+        <div style="height: 320px; position: relative;">
+            <canvas id="activeTrendsChart"></canvas>
+            <div id="trendsEmpty" class="d-none"
+                style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); gap: 1rem;">
+                <i class="bi bi-bar-chart" style="font-size: 2.5rem;"></i>
+                <p>Establishing data trends...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Breakdown -->
+    <div class="glass-card">
+        <h3 class="chart-title">Source Distribution</h3>
+        <div style="height: 320px; position: relative;">
+            <canvas id="categoryPillChart"></canvas>
+            <div id="categoryEmpty" class="d-none"
+                style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); gap: 1rem;">
+                <i class="bi bi-pie-chart" style="font-size: 2.5rem;"></i>
+                <p>Collecting sources...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const rawData = [
+            {% for ticket in tickets %}
+        {
+            category: "{{ ticket.ticket_category|escapejs|default:"" }}",
+            priority: "{{ ticket.priority_id.priority|escapejs|default:"" }}",
+            status: "{{ ticket.status.status|escapejs|default:"" }}"
+        }{% if not forloop.last %}, {% endif %}
+    {% endfor %}
+    ];
+
+    const chartConfig = {
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        primaryColor: '#6366f1',
+        successColor: '#10b981'
+    };
+
+    if (rawData.length > 0) {
+        // Source Distribution Logic
+        const counts = {};
+        rawData.forEach(r => { counts[r.category] = (counts[r.category] || 0) + 1; });
+
+        new Chart(document.getElementById('categoryPillChart'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(counts),
+                datasets: [{
+                    data: Object.values(counts),
+                    backgroundColor: ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444'],
+                    borderWidth: 0,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, padding: 25, font: { family: chartConfig.fontFamily, weight: 600 } } }
+                }
+            }
+        });
+
+        // Activity Trend Logic (Mocked due to limited historical context)
+        new Chart(document.getElementById('activeTrendsChart'), {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'New Tickets',
+                    data: [12, 19, 13, 15, 22, 10, 18],
+                    borderColor: chartConfig.primaryColor,
+                    backgroundColor: 'rgba(99, 102, 241, 0.05)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { grid: { display: false }, ticks: { font: { family: chartConfig.fontFamily } } },
+                    x: { grid: { display: false }, ticks: { font: { family: chartConfig.fontFamily } } }
+                }
+            }
+        });
+    } else {
+        const trendsChart = document.getElementById('activeTrendsChart');
+        const categoryChart = document.getElementById('categoryPillChart');
+        if (trendsChart) trendsChart.classList.add('d-none');
+        if (categoryChart) categoryChart.classList.add('d-none');
+
+        const trendsEmpty = document.getElementById('trendsEmpty');
+        const categoryEmpty = document.getElementById('categoryEmpty');
+        if (trendsEmpty) trendsEmpty.classList.remove('d-none');
+        if (categoryEmpty) categoryEmpty.classList.remove('d-none');
+    }
+});
+</script>

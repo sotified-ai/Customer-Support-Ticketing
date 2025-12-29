@@ -1,0 +1,164 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Express | Premium Support Platform{% endblock %}</title>
+
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        indigo: {
+                            50: '#f5f7ff',
+                            100: '#ebf0fe',
+                            200: '#ced9fd',
+                            300: '#adc0fc',
+                            400: '#8da7fa',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        },
+                        slate: {
+                            950: '#020617',
+                        }
+                    },
+                    boxShadow: {
+                        'premium': '0 20px 50px rgba(79, 70, 229, 0.05)',
+                        'premium-hover': '0 30px 60px rgba(79, 70, 229, 0.1)',
+                    },
+                    borderRadius: {
+                        '3xl': '1.5rem',
+                        '4xl': '2rem',
+                        '5xl': '3rem',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer base {
+            body { @apply bg-[#f8fafc] text-slate-900 antialiased overflow-x-hidden; }
+            h1, h2, h3, h4, h5, h6 { @apply tracking-tight font-black; }
+        }
+        @layer components {
+            .glass-card {
+                @apply bg-white/70 backdrop-blur-xl border border-white/20 shadow-premium rounded-5xl;
+            }
+            .card-premium {
+                @apply bg-white rounded-5xl p-8 shadow-premium border border-slate-100 hover:shadow-premium-hover hover:-translate-y-1 transition-all duration-500;
+            }
+            .btn-indigo {
+                @apply bg-indigo-600 text-white font-black py-4 px-8 rounded-2xl hover:bg-slate-900 transition-all duration-300 transform active:scale-95 shadow-xl shadow-indigo-100 uppercase tracking-widest text-[10px];
+            }
+            .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+            .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+            .custom-scrollbar::-webkit-scrollbar-thumb { @apply bg-slate-200 rounded-full; }
+            .custom-scrollbar::-webkit-scrollbar-thumb:hover { @apply bg-slate-400; }
+        }
+    </style>
+</head>
+
+<body class="custom-scrollbar">
+
+    {% block navbar %}
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <!-- Brand -->
+                <div class="flex items-center">
+                    <a class="flex items-center gap-2 group" href="/">
+                        <div
+                            class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center transform group-hover:rotate-12 transition-transform duration-300">
+                            <i class="bi bi-headset text-white text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-black text-slate-900 tracking-tight">Express</span>
+                    </a>
+                </div>
+
+                <!-- Nav Links -->
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'login_api' %}"
+                        class="px-6 py-2.5 text-sm font-bold text-slate-600 hover:text-indigo-600 transition-colors">
+                        Login
+                    </a>
+                    <a href="{% url 'customer-signup-api' %}"
+                        class="px-6 py-2.5 text-sm font-black text-white bg-slate-900 hover:bg-indigo-600 rounded-2xl transition-all shadow-lg shadow-slate-200">
+                        Get Started
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endblock %}
+
+    <main class="fade-in min-h-screen">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-t border-slate-100 py-12">
+        <div class="max-w-[1400px] mx-auto px-4 text-center">
+            <p class="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">
+                &copy; 2025 Express Support Systems &middot; Secure &middot; Encrypted
+            </p>
+        </div>
+    </footer>
+
+    <style>
+        .fade-in {
+            animation: fadeIn 0.6s cubic-bezier(0.23, 1, 0.320, 1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-bounce-in {
+            animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+
+</body>
+
+</html>
